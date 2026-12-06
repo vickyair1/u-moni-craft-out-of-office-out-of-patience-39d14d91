@@ -4,6 +4,7 @@ Emits the judged auto-reply line to /output/entry.txt.
 Standard library only; deterministic; no network access.
 """
 
+import os
 from pathlib import Path
 
 LINE = (
@@ -15,7 +16,10 @@ LINE = (
 def emit() -> None:
     target = Path("/output/entry.txt")
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(LINE, encoding="utf-8")
+    with target.open("w", encoding="utf-8") as fh:
+        fh.write(LINE)
+        fh.flush()
+        os.fsync(fh.fileno())
 
 
 if __name__ == "__main__":
